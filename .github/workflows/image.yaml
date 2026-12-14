@@ -1,0 +1,70 @@
+name: Image
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/khzaw/lofi-radio-fm
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      packages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Lint and build
+        run: |
+          bun install --frozen-lockfile
+          bun run lint
+          bun run build
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Authenticate to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # rangoonpulse's Flux image policy orders tags as <unix-ts>-<40-hex sha>.
+      - name: Compute image tag
+        id: meta
+        run: echo "tag=$(date -u +%s)-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push multi-architecture image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          platforms: ${{ github.event_name != 'pull_request' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/khzaw/lofi.radio.fm
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.description=lofi radio: a turntable that plays a 24/7 lofi stream
+          cache-from: type=gha,scope=image
+          cache-to: type=gha,mode=max,scope=image
