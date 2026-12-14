@@ -41,19 +41,21 @@ export function usePlatter(
 }
 
 /**
- * Swings `ref` around `center` (viewBox units of `svg`) so it faces the
+ * Swings `ref` around `center` (in `space`'s own coordinates) so it faces the
  * pointer, gliding there rather than snapping. Only for a mouse or trackpad.
  */
 export function useFollowPointer(
   ref: RefObject<SVGGElement | null>,
-  svg: RefObject<SVGSVGElement | null>,
+  space: RefObject<SVGGElement | null>,
   center: { x: number; y: number },
   rest: number,
 ) {
   useEffect(() => {
     const el = ref.current;
-    const root = svg.current;
-    if (!el || !root || reducedMotion()) return;
+    const root = space.current;
+    if (!el || !root) return;
+    el.style.transform = "";
+    if (reducedMotion()) return;
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     let angle = rest;
@@ -71,11 +73,11 @@ export function useFollowPointer(
     };
 
     const onMove = (event: PointerEvent) => {
-      const c = new DOMPoint(center.x, center.y).matrixTransform(
-        root.getScreenCTM()!,
+      // Measured in the drawing's coordinates, so it holds however the drawing is turned.
+      const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+        root.getScreenCTM()!.inverse(),
       );
-      target =
-        (Math.atan2(event.clientY - c.y, event.clientX - c.x) * 180) / Math.PI;
+      target = (Math.atan2(p.y - center.y, p.x - center.x) * 180) / Math.PI;
       if (!frame) {
         last = performance.now();
         frame = requestAnimationFrame(tick);
@@ -87,5 +89,5 @@ export function useFollowPointer(
       window.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(frame);
     };
-  }, [ref, svg, center.x, center.y, rest]);
+  }, [ref, space, center.x, center.y, rest]);
 }
