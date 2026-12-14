@@ -237,9 +237,17 @@ main {
   translate: calc(3px + var(--lift) * 8px) calc(4px + var(--lift) * 12px);
 }
 
-.arm-shadow * {
-  fill: var(--black);
+/* The shadow reuses the arm's shapes, so these must outrank their colours. */
+.arm-shadow .arm-tube,
+.arm-shadow .finger-lift,
+.arm-shadow .counterweight-ring {
   stroke: var(--black);
+}
+
+.arm-shadow .counterweight,
+.arm-shadow .headshell,
+.arm-shadow .cartridge {
+  fill: var(--black);
 }
 
 .arm-tube {
