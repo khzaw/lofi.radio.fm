@@ -24,5 +24,6 @@
     "prettier": "^3.10.3",
     "typescript": "~7.0.2",
     "vite": "^8.4.3"
-  }
+  },
+  "packageManager": "bun@1.4.5"
 }
