@@ -34,16 +34,12 @@ export default function App() {
   return (
     <main>
       <div ref={hostRef} className="player" aria-hidden="true" />
-      <button
-        type="button"
-        className="deck"
-        onClick={toggle}
+      <Turntable
+        playing={playing}
         disabled={status === "loading"}
-        aria-label={playing ? "Pause" : "Play"}
-        data-playing={playing || undefined}
-      >
-        <Turntable playing={playing} />
-      </button>
+        onPlay={play}
+        onPause={pause}
+      />
       <p className="status" aria-live="polite">
         {status === "reconnecting" && "Lost the stream. Reconnecting…"}
         {status === "unavailable" &&

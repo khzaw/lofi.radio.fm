@@ -51,27 +51,30 @@ main {
   text-align: center;
 }
 
-/* The whole turntable is the play/pause button. */
+@property --lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .deck {
-  display: block;
+  position: relative;
   width: min(100%, 36rem, 90dvh);
-  padding: 0;
-  border: 0;
-  border-radius: 4% / 4.3%;
-  background: none;
-  cursor: pointer;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 400ms ease;
+  transition:
+    opacity 400ms ease,
+    --lift 220ms ease-out;
 }
 
-.deck:disabled {
-  cursor: default;
+/* How far the tonearm is raised off the record, 0 to 1. */
+.deck[data-lifted] {
+  --lift: 1;
+}
+
+.deck[data-disabled] {
   opacity: 0.35;
-}
-
-.deck:focus-visible {
-  outline: 2px solid var(--white);
-  outline-offset: 6px;
+  pointer-events: none;
 }
 
 .deck svg {
@@ -145,15 +148,62 @@ main {
   fill: var(--grey-3);
 }
 
-.arm {
-  transform-box: view-box;
-  transform-origin: 520px 110px;
-  transition: transform 700ms var(--ease-in-out);
+.record {
+  cursor: pointer;
 }
 
-.deck[data-playing] .arm {
-  transform: rotate(18deg);
+.sheen,
+.spindle,
+.arm-shadow,
+.arm-cap {
+  pointer-events: none;
+}
+
+.arm-turn {
+  transform-box: view-box;
+  transform-origin: 520px 110px;
+  transition: transform 800ms var(--ease-in-out);
+}
+
+.deck[data-playing] .arm-turn {
   transition-duration: 1000ms;
+}
+
+.deck[data-dragging] .arm-turn {
+  transition: none;
+}
+
+.arm {
+  cursor: grab;
+  touch-action: none;
+}
+
+.deck[data-dragging] .arm {
+  cursor: grabbing;
+}
+
+.arm-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 36;
+  stroke-linecap: round;
+}
+
+/* Raised, the arm comes toward you and its shadow falls further away. */
+.arm-lift {
+  transform-box: view-box;
+  transform-origin: 520px 110px;
+  scale: calc(1 + var(--lift) * 0.015);
+}
+
+.arm-shadow {
+  opacity: 0.55;
+  translate: calc(3px + var(--lift) * 8px) calc(4px + var(--lift) * 12px);
+}
+
+.arm-shadow * {
+  fill: var(--black);
+  stroke: var(--black);
 }
 
 .arm-tube {
@@ -187,8 +237,34 @@ main {
   transition: transform 120ms ease-out;
 }
 
-.deck:active:not(:disabled) .key {
+.deck:has(.key-button:active) .key {
   transform: scale(0.9);
+}
+
+/* A real button over the drawn start/stop key, with a touch-sized hit area. */
+.key-button {
+  position: absolute;
+  left: calc(435 / 600 * 100%);
+  top: calc(495 / 560 * 100%);
+  width: calc(34 / 600 * 100%);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.key-button::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+}
+
+.key-button:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
 }
 
 .key-glyph {
@@ -205,7 +281,8 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .arm {
+  .deck,
+  .arm-turn {
     transition: none;
   }
 }
