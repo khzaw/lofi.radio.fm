@@ -1,78 +1,18 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { Turntable } from "./Turntable";
-import { loadYouTubeAPI } from "./youtube";
+import { useRadio } from "./useRadio";
 
 // "24/7 Lofi Radio | Rainy Cafe & Cozy Ocean Beats"
 const STREAM_ID = "zBRFf8gAsR8";
 
-type Status = "loading" | "paused" | "playing" | "error";
-
 export default function App() {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const playerRef = useRef<YT.Player | null>(null);
-  const [status, setStatus] = useState<Status>("loading");
-
-  useEffect(() => {
-    const host = hostRef.current!;
-    let cancelled = false;
-    let player: YT.Player | undefined;
-
-    loadYouTubeAPI().then(
-      (YT) => {
-        if (cancelled) return;
-        // YT.Player swaps its target for an iframe, so hand it a node React doesn't own.
-        const target = document.createElement("div");
-        host.append(target);
-        player = new YT.Player(target, {
-          width: 0,
-          height: 0,
-          videoId: STREAM_ID,
-          playerVars: { playsinline: 1 },
-          events: {
-            onReady: () => {
-              playerRef.current = player!;
-              setStatus("paused");
-            },
-            onStateChange: ({ data }) => {
-              if (
-                data === YT.PlayerState.PLAYING ||
-                data === YT.PlayerState.BUFFERING
-              ) {
-                setStatus("playing");
-              } else if (
-                data === YT.PlayerState.PAUSED ||
-                data === YT.PlayerState.ENDED
-              ) {
-                setStatus("paused");
-              }
-            },
-            onError: () => setStatus("error"),
-          },
-        });
-      },
-      () => {
-        if (!cancelled) setStatus("error");
-      },
-    );
-
-    return () => {
-      cancelled = true;
-      playerRef.current = null;
-      player?.destroy();
-      host.replaceChildren();
-    };
-  }, []);
+  const { hostRef, status, play, pause } = useRadio(STREAM_ID);
+  // Reconnecting keeps the record turning: the listener still wants music.
+  const playing = status === "playing" || status === "reconnecting";
 
   function toggle() {
-    const player = playerRef.current;
-    if (!player) return;
-    if (status === "playing") {
-      player.pauseVideo();
-      setStatus("paused");
-    } else {
-      player.playVideo();
-      setStatus("playing");
-    }
+    if (playing) pause();
+    else play();
   }
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -91,8 +31,6 @@ export default function App() {
     return () => window.removeEventListener("keydown", listener);
   }, []);
 
-  const playing = status === "playing";
-
   return (
     <main>
       <div ref={hostRef} className="player" aria-hidden="true" />
@@ -100,17 +38,17 @@ export default function App() {
         type="button"
         className="deck"
         onClick={toggle}
-        disabled={status === "loading" || status === "error"}
+        disabled={status === "loading"}
         aria-label={playing ? "Pause" : "Play"}
         data-playing={playing || undefined}
       >
         <Turntable playing={playing} />
       </button>
-      {status === "error" && (
-        <p className="error">
-          This stream can’t be played right now. Try again later.
-        </p>
-      )}
+      <p className="status" aria-live="polite">
+        {status === "reconnecting" && "Lost the stream. Reconnecting…"}
+        {status === "unavailable" &&
+          "Can’t reach the stream. Press play to try again."}
+      </p>
     </main>
   );
 }

@@ -43,7 +43,8 @@ main {
   overflow: hidden;
 }
 
-.error {
+.status {
+  min-height: 1lh;
   margin: 0;
   color: var(--grey-4);
   font-size: 0.875rem;
