@@ -1,7 +1,18 @@
 :root {
+  /* One grey ramp, darkest to lightest. */
+  --black: #000;
+  --grey-1: #141414;
+  --grey-2: #1f1f1f;
+  --grey-3: #2c2c2c;
+  --grey-4: #8c8c8c;
+  --grey-5: #c8c8c8;
+  --white: #f2f2f2;
+
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
   color-scheme: dark;
-  background: #000;
-  color: #fff;
+  background: var(--black);
+  color: var(--white);
   font-family: system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -20,6 +31,9 @@ main {
   min-height: 100dvh;
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 1.5rem;
+  padding: 1rem;
 }
 
 .player {
@@ -29,49 +43,168 @@ main {
   overflow: hidden;
 }
 
-.toggle {
-  display: grid;
-  place-items: center;
-  padding: 1rem;
+.error {
+  margin: 0;
+  color: var(--grey-4);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* The whole turntable is the play/pause button. */
+.deck {
+  display: block;
+  width: min(100%, 36rem, 90dvh);
+  padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 4% / 4.3%;
   background: none;
-  color: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    opacity 300ms ease,
-    transform 160ms ease-out;
+  transition: opacity 400ms ease;
 }
 
-.toggle:active:not(:disabled) {
-  transform: scale(0.94);
-}
-
-.toggle:disabled {
+.deck:disabled {
   cursor: default;
-  opacity: 0.25;
+  opacity: 0.35;
 }
 
-.toggle:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+.deck:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 6px;
 }
 
-@media (hover: hover) {
-  .toggle:hover:not(:disabled) {
-    opacity: 0.8;
-  }
+.deck svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plinth {
+  fill: var(--grey-1);
+}
+
+.platter {
+  fill: var(--grey-2);
+}
+
+.record {
+  transform-box: view-box;
+  transform-origin: 260px 270px;
+}
+
+.vinyl,
+.spindle {
+  fill: var(--black);
+}
+
+.groove {
+  fill: none;
+  stroke: var(--grey-2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.sheen {
+  fill: var(--white);
+  opacity: 0.05;
+}
+
+.label {
+  fill: var(--white);
+}
+
+.label-ring {
+  fill: none;
+  stroke: var(--black);
+  stroke-width: 1.5;
+}
+
+.label-dot {
+  fill: var(--black);
+}
+
+.label-text {
+  fill: var(--black);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.label-text--small {
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.arm-base,
+.knob {
+  fill: var(--grey-2);
+}
+
+.arm-rest {
+  fill: var(--grey-3);
+}
+
+.arm {
+  transform-box: view-box;
+  transform-origin: 520px 110px;
+  transition: transform 700ms var(--ease-in-out);
+}
+
+.deck[data-playing] .arm {
+  transform: rotate(18deg);
+  transition-duration: 1000ms;
+}
+
+.arm-tube {
+  fill: none;
+  stroke: var(--grey-5);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.counterweight {
+  fill: var(--grey-4);
+}
+
+.headshell {
+  fill: var(--grey-5);
+}
+
+.arm-cap {
+  fill: var(--grey-4);
+}
+
+.knob-tick {
+  stroke: var(--grey-4);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.key {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 120ms ease-out;
+}
+
+.deck:active:not(:disabled) .key {
+  transform: scale(0.9);
+}
+
+.key-glyph {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.key-glyph--fill {
+  fill: var(--white);
+  stroke-width: 2;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toggle {
+  .arm {
     transition: none;
   }
-}
-
-.error {
-  margin: 0;
-  color: #777;
-  font-size: 0.875rem;
 }

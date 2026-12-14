@@ -1,10 +1,5 @@
-import {
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { Turntable } from "./Turntable";
 import { loadYouTubeAPI } from "./youtube";
 
 // "24/7 Lofi Radio | Rainy Cafe & Cozy Ocean Beats"
@@ -101,54 +96,21 @@ export default function App() {
   return (
     <main>
       <div ref={hostRef} className="player" aria-hidden="true" />
-      {status === "error" ? (
-        <p className="error">The stream is unavailable right now.</p>
-      ) : (
-        <button
-          type="button"
-          className="toggle"
-          onClick={toggle}
-          disabled={status === "loading"}
-          aria-label={playing ? "Pause" : "Play"}
-        >
-          {playing ? <PauseIcon /> : <PlayIcon />}
-        </button>
+      <button
+        type="button"
+        className="deck"
+        onClick={toggle}
+        disabled={status === "loading" || status === "error"}
+        aria-label={playing ? "Pause" : "Play"}
+        data-playing={playing || undefined}
+      >
+        <Turntable playing={playing} />
+      </button>
+      {status === "error" && (
+        <p className="error">
+          This stream can’t be played right now. Try again later.
+        </p>
       )}
     </main>
-  );
-}
-
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      width="56"
-      height="56"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
-  );
-}
-
-function PlayIcon() {
-  return (
-    <Icon>
-      <polygon points="5 3 19 12 5 21 5 3" />
-    </Icon>
-  );
-}
-
-function PauseIcon() {
-  return (
-    <Icon>
-      <rect x="6" y="4" width="4" height="16" />
-      <rect x="14" y="4" width="4" height="16" />
-    </Icon>
   );
 }
