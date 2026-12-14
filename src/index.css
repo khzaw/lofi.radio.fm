@@ -143,10 +143,6 @@ main {
   stroke-width: 0.8;
 }
 
-.label-ink {
-  fill: var(--black);
-}
-
 .label-title,
 .label-small {
   fill: var(--black);

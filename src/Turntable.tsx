@@ -214,9 +214,6 @@ export function Turntable({ playing, disabled, onPlay, onPause }: Props) {
                 side a{"\u2003\u2003"}33⅓ rpm
               </textPath>
             </text>
-            {/* A crescent moon: a dark disc with a label-coloured one over it. */}
-            <circle className="label-ink" cx={cx - 46} cy={cy} r="7" />
-            <circle className="label" cx={cx - 43} cy={cy - 2.5} r="6" />
           </g>
         </g>
 
