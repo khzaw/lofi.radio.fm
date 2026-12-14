@@ -1,14 +1,15 @@
 :root {
   /* One grey ramp, darkest to lightest. */
   --black: #000;
-  --grey-1: #141414;
-  --grey-2: #1f1f1f;
-  --grey-3: #2c2c2c;
-  --grey-4: #8c8c8c;
-  --grey-5: #c8c8c8;
-  --white: #f2f2f2;
+  --grey-1: #121212;
+  --grey-2: #1b1b1b;
+  --grey-3: #2a2a2a;
+  --grey-4: #868686;
+  --grey-5: #cfcfcf;
+  --white: #ededed;
 
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   color-scheme: dark;
   background: var(--black);
@@ -87,64 +88,20 @@ main {
   fill: var(--grey-1);
 }
 
-.platter {
-  fill: var(--grey-2);
-}
-
-.record {
-  transform-box: view-box;
-  transform-origin: 260px 270px;
-}
-
-.vinyl,
-.spindle {
-  fill: var(--black);
-}
-
-.groove {
+/* A hairline of light along the plinth's edge, so it holds its shape on black. */
+.plinth-edge {
   fill: none;
-  stroke: var(--grey-2);
+  stroke: var(--white);
+  stroke-opacity: 0.05;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
-.sheen {
-  fill: var(--white);
-  opacity: 0.05;
-}
-
-.label {
-  fill: var(--white);
-}
-
-.label-ring {
-  fill: none;
-  stroke: var(--black);
-  stroke-width: 1.5;
-}
-
-.label-dot {
-  fill: var(--black);
-}
-
-.label-text {
-  fill: var(--black);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-}
-
-.label-text--small {
-  font-size: 9px;
-  font-weight: 500;
-}
-
-.arm-base,
-.knob {
+.platter {
   fill: var(--grey-2);
 }
 
-.arm-rest {
+.strobe {
   fill: var(--grey-3);
 }
 
@@ -152,11 +109,90 @@ main {
   cursor: pointer;
 }
 
-.sheen,
+.vinyl {
+  fill: var(--black);
+}
+
+.grooves {
+  fill: none;
+  stroke: var(--white);
+  stroke-opacity: 0.045;
+  stroke-width: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+
+.spin,
+.light {
+  transform-box: view-box;
+  transform-origin: 260px 270px;
+}
+
+.light {
+  fill: var(--white);
+  rotate: 0deg;
+}
+
+.label {
+  fill: var(--white);
+}
+
+.label-line {
+  fill: none;
+  stroke: var(--black);
+  stroke-opacity: 0.7;
+  stroke-width: 0.8;
+}
+
+.label-ink {
+  fill: var(--black);
+}
+
+.label-title,
+.label-small {
+  fill: var(--black);
+}
+
+.label-title {
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.32em;
+}
+
+.label-small {
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  fill-opacity: 0.75;
+}
+
+.spindle {
+  fill: var(--grey-3);
+}
+
+.light,
 .spindle,
 .arm-shadow,
-.arm-cap {
+.arm-cap,
+.arm-cap-dot,
+.led,
+.key {
   pointer-events: none;
+}
+
+/* Tonearm */
+
+.arm-base {
+  fill: var(--grey-2);
+}
+
+.arm-bearing {
+  fill: none;
+  stroke: var(--grey-3);
+  stroke-width: 2;
+}
+
+.arm-rest {
+  fill: var(--grey-3);
 }
 
 .arm-turn {
@@ -197,7 +233,7 @@ main {
 }
 
 .arm-shadow {
-  opacity: 0.55;
+  opacity: 0.6;
   translate: calc(3px + var(--lift) * 8px) calc(4px + var(--lift) * 12px);
 }
 
@@ -209,7 +245,7 @@ main {
 .arm-tube {
   fill: none;
   stroke: var(--grey-5);
-  stroke-width: 7;
+  stroke-width: 6;
   stroke-linecap: round;
 }
 
@@ -217,36 +253,79 @@ main {
   fill: var(--grey-4);
 }
 
+.counterweight-ring {
+  stroke: var(--grey-3);
+  stroke-width: 1.5;
+}
+
 .headshell {
   fill: var(--grey-5);
+}
+
+.cartridge {
+  fill: var(--grey-4);
+}
+
+.finger-lift {
+  fill: none;
+  stroke: var(--grey-5);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
 
 .arm-cap {
   fill: var(--grey-4);
 }
 
-.knob-tick {
-  stroke: var(--grey-4);
-  stroke-width: 2.5;
-  stroke-linecap: round;
+.arm-cap-dot {
+  fill: var(--grey-5);
+}
+
+/* Start/stop */
+
+.led {
+  fill: var(--grey-3);
+  transition: fill 300ms ease;
+}
+
+.deck[data-playing] .led {
+  fill: var(--white);
+  filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.6));
 }
 
 .key {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 120ms ease-out;
+  transition: transform 140ms var(--ease-out);
 }
 
 .deck:has(.key-button:active) .key {
-  transform: scale(0.9);
+  transform: scale(0.92);
+}
+
+.key-face {
+  fill: var(--grey-2);
+}
+
+.key-glyph {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.key-glyph--fill {
+  fill: var(--white);
+  stroke-width: 1.5;
 }
 
 /* A real button over the drawn start/stop key, with a touch-sized hit area. */
 .key-button {
   position: absolute;
-  left: calc(435 / 600 * 100%);
-  top: calc(495 / 560 * 100%);
-  width: calc(34 / 600 * 100%);
+  left: calc(507 / 600 * 100%);
+  top: calc(493 / 560 * 100%);
+  width: calc(38 / 600 * 100%);
   aspect-ratio: 1;
   padding: 0;
   border: 0;
@@ -267,22 +346,20 @@ main {
   outline-offset: 3px;
 }
 
-.key-glyph {
-  fill: none;
-  stroke: var(--white);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+@media (hover: hover) and (pointer: fine) {
+  .key-face {
+    transition: fill 160ms ease;
+  }
 
-.key-glyph--fill {
-  fill: var(--white);
-  stroke-width: 2;
+  .deck:has(.key-button:hover) .key-face {
+    fill: var(--grey-3);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .deck,
-  .arm-turn {
+  .arm-turn,
+  .led {
     transition: none;
   }
 }
