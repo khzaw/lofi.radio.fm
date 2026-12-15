@@ -46,7 +46,7 @@ export function usePlatter(
  */
 export function useFollowPointer(
   ref: RefObject<SVGGElement | null>,
-  space: RefObject<SVGGElement | null>,
+  space: RefObject<SVGSVGElement | null>,
   center: { x: number; y: number },
   rest: number,
 ) {
@@ -73,7 +73,6 @@ export function useFollowPointer(
     };
 
     const onMove = (event: PointerEvent) => {
-      // Measured in the drawing's coordinates, so it holds however the drawing is turned.
       const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(
         root.getScreenCTM()!.inverse(),
       );

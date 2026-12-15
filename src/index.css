@@ -108,8 +108,7 @@ main {
 }
 
 .deck {
-  /* The drawing's width over its height, per layout. */
-  --ratio: calc(600 / 560);
+  --ratio: calc(600 / 560); /* the drawing's width over its height */
   position: relative;
   width: min(100cqw, 100cqh * var(--ratio), 60rem);
   touch-action: manipulation;
@@ -118,10 +117,6 @@ main {
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
   transition: --lift 220ms ease-out;
-}
-
-.deck[data-orientation="portrait"] {
-  --ratio: calc(512 / 600);
 }
 
 /* How far the tonearm is raised off the record, 0 to 1. */
@@ -274,7 +269,7 @@ main {
 /* A fingertip needs a wider grip than a cursor. */
 @media (pointer: coarse) {
   .arm-hit {
-    stroke-width: 64;
+    stroke-width: 72;
   }
 }
 
@@ -288,11 +283,6 @@ main {
 .arm-shadow {
   opacity: var(--shadow);
   translate: calc(3px + var(--lift) * 8px) calc(4px + var(--lift) * 12px);
-}
-
-/* Turned a quarter, the drawing's axes swap; keep the shadow falling down and right on screen. */
-.deck[data-orientation="portrait"] .arm-shadow {
-  translate: calc(4px + var(--lift) * 12px) calc(-3px - var(--lift) * 8px);
 }
 
 /* The shadow reuses the arm's shapes, so these must outrank their colours. */
@@ -387,7 +377,7 @@ main {
 }
 
 /* A real button over the drawn start/stop key, with a touch-sized hit area.
-   Its position comes from the layout in Turntable.tsx. */
+   Its position comes from Turntable.tsx. */
 .key-button {
   position: absolute;
   aspect-ratio: 1;
