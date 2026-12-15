@@ -5,8 +5,8 @@ export type RadioStatus =
   | "loading" // the player isn't ready yet
   | "paused"
   | "playing"
-  | "reconnecting" // meant to be playing, getting the stream back
-  | "unavailable"; // couldn't load the stream; playing tries again
+  | "reconnecting" // meant to be playing, finding a station that works
+  | "unavailable"; // couldn't load YouTube's player; trying again
 
 // How often to check that playback is moving, and how long it may sit still.
 const WATCHDOG_MS = 5_000;
@@ -16,12 +16,14 @@ const STALL_MS = 20_000;
 const MAX_BACKOFF_MS = 60_000;
 
 /**
- * Plays a YouTube live stream through a hidden player, and keeps it playing:
- * if the stream ends, errors or stalls while it should be playing, it is
- * reloaded with backoff until it comes back. A pause from outside (media keys,
+ * Plays YouTube live streams through a hidden player, and keeps the music going:
+ * if a station ends, errors or stalls while it should be playing, the next one
+ * takes over, round and round until one works. A pause from outside (media keys,
  * headphones) is respected.
+ *
+ * `stations` are video IDs, best first. Pass the same array on every render.
  */
-export function useRadio(videoId: string) {
+export function useRadio(stations: readonly string[]) {
   const hostRef = useRef<HTMLDivElement>(null);
   const controls = useRef<{ play(): void; pause(): void } | null>(null);
   const [status, setStatus] = useState<RadioStatus>("loading");
@@ -31,30 +33,45 @@ export function useRadio(videoId: string) {
     let disposed = false;
     let player: YT.Player | undefined;
     let wantPlaying = false;
-    let broken = false; // the current load failed; playVideo() won't help
-    let failures = 0;
+    let station = 0;
+    let broken = false; // the current station failed; playVideo() won't help
+    let failures = 0; // in a row, since something last played
     let retry: number | undefined;
     let pauseCheck: number | undefined;
     let lastTime = -1;
     let lastProgress = 0;
 
-    const backoff = () => Math.min(1000 * 2 ** failures++, MAX_BACKOFF_MS);
-
-    function schedule(fn: () => void, delay: number) {
+    function cancelRetry() {
       clearTimeout(retry);
-      retry = window.setTimeout(() => {
-        retry = undefined;
-        if (!disposed) fn();
-      }, delay);
+      retry = undefined;
     }
 
-    function reload() {
+    /** Tries again soon, waiting longer each time every station has had a turn. */
+    function schedule(fn: () => void) {
+      const rounds = Math.floor(failures++ / stations.length);
+      cancelRetry();
+      retry = window.setTimeout(
+        () => {
+          retry = undefined;
+          if (!disposed) fn();
+        },
+        Math.min(1000 * 2 ** rounds, MAX_BACKOFF_MS),
+      );
+    }
+
+    function playNextStation() {
+      station = (station + 1) % stations.length;
+      broken = false;
+      lastProgress = performance.now();
+      player?.loadVideoById(stations[station]);
+    }
+
+    /** The current station is no good: move on if there should be music. */
+    function fail() {
+      broken = true;
+      if (!wantPlaying) return;
       setStatus("reconnecting");
-      schedule(() => {
-        if (!wantPlaying || !player) return;
-        lastProgress = performance.now();
-        player.loadVideoById(videoId);
-      }, backoff());
+      schedule(playNextStation);
     }
 
     function create(api: typeof YT) {
@@ -62,9 +79,11 @@ export function useRadio(videoId: string) {
       const target = document.createElement("div");
       host.append(target);
       player = new api.Player(target, {
+        // The regular player's tracking gets caught by ad blockers and Brave Shields.
+        host: "https://www.youtube-nocookie.com",
         width: 0,
         height: 0,
-        videoId,
+        videoId: stations[station],
         playerVars: { playsinline: 1 },
         events: {
           onReady: () => {
@@ -75,6 +94,7 @@ export function useRadio(videoId: string) {
             switch (data) {
               case api.PlayerState.PLAYING:
                 clearTimeout(pauseCheck);
+                cancelRetry();
                 wantPlaying = true;
                 broken = false;
                 failures = 0;
@@ -89,21 +109,16 @@ export function useRadio(videoId: string) {
                   if (player?.getPlayerState() !== api.PlayerState.PAUSED)
                     return;
                   wantPlaying = false;
-                  clearTimeout(retry);
+                  cancelRetry();
                   setStatus("paused");
                 }, PAUSE_SETTLE_MS);
                 break;
               case api.PlayerState.ENDED:
-                if (wantPlaying) reload();
-                else setStatus("paused");
+                fail();
                 break;
             }
           },
-          onError: () => {
-            broken = true;
-            if (wantPlaying) reload();
-            else setStatus("unavailable");
-          },
+          onError: fail,
         },
       });
     }
@@ -112,8 +127,9 @@ export function useRadio(videoId: string) {
       loadYouTubeAPI().then(
         (YT) => !disposed && create(YT),
         () => {
+          if (disposed) return;
           setStatus("unavailable");
-          schedule(start, backoff());
+          schedule(start);
         },
       );
     }
@@ -122,14 +138,14 @@ export function useRadio(videoId: string) {
       if (!player) return;
       wantPlaying = true;
       lastProgress = performance.now();
-      if (broken) player.loadVideoById(videoId);
+      if (broken) playNextStation();
       else player.playVideo();
       setStatus("playing");
     }
 
     function pause() {
       wantPlaying = false;
-      clearTimeout(retry);
+      cancelRetry();
       clearTimeout(pauseCheck);
       player?.pauseVideo();
       setStatus("paused");
@@ -144,8 +160,7 @@ export function useRadio(videoId: string) {
         lastTime = time;
         lastProgress = now;
       } else if (now - lastProgress > STALL_MS) {
-        broken = true;
-        reload();
+        fail();
       }
     }, WATCHDOG_MS);
 
@@ -153,14 +168,14 @@ export function useRadio(videoId: string) {
 
     return () => {
       disposed = true;
-      clearTimeout(retry);
+      cancelRetry();
       clearTimeout(pauseCheck);
       clearInterval(watchdog);
       controls.current = null;
       player?.destroy();
       host.replaceChildren();
     };
-  }, [videoId]);
+  }, [stations]);
 
   return {
     hostRef,

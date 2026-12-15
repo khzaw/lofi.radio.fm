@@ -1,12 +1,10 @@
 import { useEffect, useEffectEvent } from "react";
 import { Turntable } from "./Turntable";
+import { STATIONS } from "./stations";
 import { useRadio } from "./useRadio";
 
-// "24/7 Lofi Radio | Rainy Cafe & Cozy Ocean Beats"
-const STREAM_ID = "zBRFf8gAsR8";
-
 export default function App() {
-  const { hostRef, status, play, pause } = useRadio(STREAM_ID);
+  const { hostRef, status, play, pause } = useRadio(STATIONS);
   // Reconnecting keeps the record turning: the listener still wants music.
   const playing = status === "playing" || status === "reconnecting";
 
@@ -36,14 +34,14 @@ export default function App() {
       <div ref={hostRef} className="player" aria-hidden="true" />
       <Turntable
         playing={playing}
-        disabled={status === "loading"}
+        disabled={status === "loading" || status === "unavailable"}
         onPlay={play}
         onPause={pause}
       />
       <p className="status" aria-live="polite">
-        {status === "reconnecting" && "Lost the stream. Reconnecting…"}
+        {status === "reconnecting" && "Finding another stream…"}
         {status === "unavailable" &&
-          "Can’t reach the stream. Press play to try again."}
+          "Can’t load YouTube. An ad blocker may be in the way."}
       </p>
     </main>
   );
