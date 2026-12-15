@@ -13,6 +13,6 @@ bun run preview  # serve the production build locally
 
 Drag the tonearm onto the record to play, or lift it off to stop. The start/stop key, Space and K also play and pause.
 
-The theme follows the system. The button in the corner switches it, and switching back follows the system again.
+The theme follows the system. The button in the corner switches it, and switching back follows the system again. The record is always the opposite of the deck: black on the light one, white on the dark one. Colours for both live in `src/theme.css`.
 
 The stations are listed in `src/stations.ts`, best first. If one ends, errors or freezes, the next takes over. Internet radio goes first because YouTube stops its streams for some listeners; YouTube is only loaded if every radio station fails.

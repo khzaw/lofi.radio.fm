@@ -2,8 +2,6 @@ import { useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark";
 
-// The browser's own bars, matching --page in index.css.
-const PAGE = { light: "#e4e4e4", dark: "#000000" };
 const KEY = "theme"; // also read in index.html
 
 const root = document.documentElement;
@@ -15,11 +13,21 @@ const listeners = new Set<() => void>();
 
 function apply(theme: Theme) {
   root.dataset.theme = theme;
-  for (const meta of document.querySelectorAll<HTMLMetaElement>(
-    'meta[name="theme-color"]',
-  ))
-    meta.content = PAGE[theme];
+  tintBars();
   listeners.forEach((notify) => notify());
+}
+
+const bars = document.querySelectorAll<HTMLMetaElement>(
+  'meta[name="theme-color"]',
+);
+let frame = 0;
+
+/** Keeps the browser's own bars the colour of the page, all through a fade. */
+function tintBars() {
+  cancelAnimationFrame(frame);
+  const { backgroundColor } = getComputedStyle(root);
+  for (const meta of bars) meta.content = backgroundColor;
+  if (root.getAnimations().length) frame = requestAnimationFrame(tintBars);
 }
 
 function hasChoice() {

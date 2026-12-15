@@ -1,51 +1,16 @@
+@import "./theme.css";
+
 :root {
-  /* All greys. The record itself is the same in both themes. */
-  --black: #000;
-  --white: #ededed;
-
-  --page: #000;
-  --ink: #ededed; /* glyphs, focus rings, the lit power light */
-  --ink-soft: #868686;
-  --plinth: #121212;
-  --edge: rgb(237 237 237 / 0.05);
-  --part: #1b1b1b; /* platter, arm base, key */
-  --part-hover: #2a2a2a;
-  --part-strong: #2a2a2a; /* details on those */
-  --metal: #cfcfcf; /* the tonearm */
-  --metal-dark: #868686;
-  --shadow: 0.6;
-  --glow: rgb(255 255 255 / 0.6);
-  --pill: rgb(0 0 0 / 0.75);
-
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* Breathing room around the deck: tight on phones, generous on big screens. */
   --pad: clamp(12px, 5vmin, 64px);
 
-  color-scheme: dark;
   background: var(--page);
   color: var(--ink);
   font-family: system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-}
-
-:root[data-theme="light"] {
-  --page: #e4e4e4;
-  --ink: #1b1b1b;
-  --ink-soft: #595959;
-  --plinth: #f6f6f6;
-  --edge: rgb(0 0 0 / 0.08);
-  --part: #dcdcdc;
-  --part-hover: #cecece;
-  --part-strong: #b4b4b4;
-  --metal: #8a8a8a;
-  --metal-dark: #5a5a5a;
-  --shadow: 0.11;
-  --glow: transparent;
-  --pill: rgb(255 255 255 / 0.85);
-
-  color-scheme: light;
 }
 
 *,
@@ -155,13 +120,12 @@ main {
 }
 
 .vinyl {
-  fill: var(--black);
+  fill: var(--vinyl);
 }
 
 .grooves {
   fill: none;
-  stroke: var(--white);
-  stroke-opacity: 0.045;
+  stroke: var(--groove);
   stroke-width: 0.75;
   vector-effect: non-scaling-stroke;
 }
@@ -173,24 +137,24 @@ main {
 }
 
 .light {
-  fill: var(--white);
+  fill: var(--sheen);
   rotate: 0deg;
 }
 
 .label {
-  fill: var(--white);
+  fill: var(--label);
 }
 
 .label-line {
   fill: none;
-  stroke: var(--black);
+  stroke: var(--label-ink);
   stroke-opacity: 0.7;
   stroke-width: 0.8;
 }
 
 .label-title,
 .label-small {
-  fill: var(--black);
+  fill: var(--label-ink);
 }
 
 .label-title {
@@ -216,6 +180,7 @@ main {
 .arm-cap,
 .arm-cap-dot,
 .led,
+.led-lit,
 .key {
   pointer-events: none;
 }
@@ -289,13 +254,13 @@ main {
 .arm-shadow .arm-tube,
 .arm-shadow .finger-lift,
 .arm-shadow .counterweight-ring {
-  stroke: var(--black);
+  stroke: #000;
 }
 
 .arm-shadow .counterweight,
 .arm-shadow .headshell,
 .arm-shadow .cartridge {
-  fill: var(--black);
+  fill: #000;
 }
 
 .arm-tube {
@@ -341,12 +306,17 @@ main {
 
 .led {
   fill: var(--part-strong);
-  transition: fill 300ms ease;
 }
 
-.deck[data-playing] .led {
+.led-lit {
   fill: var(--ink);
   filter: drop-shadow(0 0 3px var(--glow));
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.deck[data-playing] .led-lit {
+  opacity: 1;
 }
 
 .key {
@@ -361,6 +331,14 @@ main {
 
 .key-face {
   fill: var(--part);
+}
+
+/* Fades in over the face: a transition on the face's own colour would trail
+   behind the theme's fade. */
+.key-hover {
+  fill: var(--part-hover);
+  opacity: 0;
+  transition: opacity 160ms ease;
 }
 
 .key-glyph {
@@ -422,7 +400,7 @@ main {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
-  transition: rotate 300ms var(--ease-out);
+  transition: rotate var(--fade) var(--ease-in-out);
 }
 
 .theme-toggle path {
@@ -435,12 +413,8 @@ main {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .key-face {
-    transition: fill 160ms ease;
-  }
-
-  .deck:has(.key-button:hover) .key-face {
-    fill: var(--part-hover);
+  .deck:has(.key-button:hover) .key-hover {
+    opacity: 1;
   }
 
   .theme-toggle:hover {
@@ -451,7 +425,7 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .deck,
   .arm-turn,
-  .led,
+  .led-lit,
   .theme-toggle svg {
     transition: none;
   }

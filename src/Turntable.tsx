@@ -274,8 +274,10 @@ export function Turntable({ playing, onPlay, onPause }: Props) {
         <circle className="arm-cap-dot" cx={PIVOT.x} cy={PIVOT.y} r="4" />
 
         <circle className="led" cx={LED.x} cy={LED.y} r="3" />
+        <circle className="led-lit" cx={LED.x} cy={LED.y} r="3" />
         <g className="key">
           <circle className="key-face" cx={KEY.x} cy={KEY.y} r={KEY_R} />
+          <circle className="key-hover" cx={KEY.x} cy={KEY.y} r={KEY_R} />
           {playing ? (
             <path
               className="key-glyph"

@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "./index.css"; // first: theme.ts reads its colours
 import App from "./App.tsx";
-import "./index.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

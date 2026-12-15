@@ -1,0 +1,158 @@
+/*
+ * Both themes, all greys, and the fade between them.
+ *
+ * Every colour is a registered property, so the browser can blend it. The fade
+ * happens once, here on :root, and everything drawn with these follows in step.
+ * An element that also transitions its own fill or colour would trail behind, so
+ * hover and lit states fade an overlay's opacity instead.
+ */
+
+:root {
+  --page: #e4e4e4; /* the page, and the browser's bars */
+  --ink: #1b1b1b; /* glyphs, focus rings, the lit power light */
+  --ink-soft: #595959;
+  --plinth: #f6f6f6;
+  --edge: rgb(0 0 0 / 0.08);
+  --part: #dcdcdc; /* platter, arm base, key */
+  --part-hover: #cecece;
+  --part-strong: #b4b4b4; /* details on those */
+  --metal: #8a8a8a; /* the tonearm */
+  --metal-dark: #5a5a5a;
+  --glow: rgb(255 255 255 / 0);
+  --pill: rgb(255 255 255 / 0.85);
+  --shadow: 0.11;
+
+  /* The record is always the opposite of the deck. */
+  --vinyl: #000;
+  --groove: rgb(237 237 237 / 0.045);
+  --sheen: #ededed;
+  --label: #ededed;
+  --label-ink: #000;
+
+  --fade: 800ms;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --page: #000;
+  --ink: #ededed;
+  --ink-soft: #868686;
+  --plinth: #121212;
+  --edge: rgb(237 237 237 / 0.05);
+  --part: #1b1b1b;
+  --part-hover: #2a2a2a;
+  --part-strong: #2a2a2a;
+  --metal: #9a9a9a;
+  --metal-dark: #6a6a6a;
+  --glow: rgb(255 255 255 / 0.6);
+  --pill: rgb(0 0 0 / 0.75);
+  --shadow: 0.6;
+
+  --vinyl: #ededed;
+  --groove: rgb(0 0 0 / 0.07);
+  --sheen: #000;
+  --label: #121212;
+  --label-ink: #ededed;
+
+  color-scheme: dark;
+}
+
+:root {
+  transition-duration: var(--fade);
+  transition-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  transition-property:
+    --page, --ink, --ink-soft, --plinth, --edge, --part, --part-hover,
+    --part-strong, --metal, --metal-dark, --glow, --pill, --shadow, --vinyl,
+    --groove, --sheen, --label, --label-ink;
+}
+
+@property --page {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --ink-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --plinth {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --edge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --part {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --part-hover {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --part-strong {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --metal {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --metal-dark {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --pill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --vinyl {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --groove {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --sheen {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --label {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --label-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --shadow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
