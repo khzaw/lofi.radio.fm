@@ -1,12 +1,21 @@
 :root {
-  /* One grey ramp, darkest to lightest. */
+  /* All greys. The record itself is the same in both themes. */
   --black: #000;
-  --grey-1: #121212;
-  --grey-2: #1b1b1b;
-  --grey-3: #2a2a2a;
-  --grey-4: #868686;
-  --grey-5: #cfcfcf;
   --white: #ededed;
+
+  --page: #000;
+  --ink: #ededed; /* glyphs, focus rings, the lit power light */
+  --ink-soft: #868686;
+  --plinth: #121212;
+  --edge: rgb(237 237 237 / 0.05);
+  --part: #1b1b1b; /* platter, arm base, key */
+  --part-hover: #2a2a2a;
+  --part-strong: #2a2a2a; /* details on those */
+  --metal: #cfcfcf; /* the tonearm */
+  --metal-dark: #868686;
+  --shadow: 0.6;
+  --glow: rgb(255 255 255 / 0.6);
+  --pill: rgb(0 0 0 / 0.75);
 
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -15,10 +24,28 @@
   --pad: clamp(12px, 5vmin, 64px);
 
   color-scheme: dark;
-  background: var(--black);
-  color: var(--white);
+  background: var(--page);
+  color: var(--ink);
   font-family: system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme="light"] {
+  --page: #e4e4e4;
+  --ink: #1b1b1b;
+  --ink-soft: #595959;
+  --plinth: #f6f6f6;
+  --edge: rgb(0 0 0 / 0.08);
+  --part: #dcdcdc;
+  --part-hover: #cecece;
+  --part-strong: #b4b4b4;
+  --metal: #8a8a8a;
+  --metal-dark: #5a5a5a;
+  --shadow: 0.11;
+  --glow: transparent;
+  --pill: rgb(255 255 255 / 0.85);
+
+  color-scheme: light;
 }
 
 *,
@@ -64,8 +91,8 @@ main {
   margin: 0 auto;
   padding: 0.375rem 0.75rem;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.75);
-  color: var(--grey-4);
+  background: var(--pill);
+  color: var(--ink-soft);
   font-size: 0.875rem;
   text-align: center;
 }
@@ -116,24 +143,23 @@ main {
 }
 
 .plinth {
-  fill: var(--grey-1);
+  fill: var(--plinth);
 }
 
-/* A hairline of light along the plinth's edge, so it holds its shape on black. */
+/* A hairline of light along the plinth's edge, so it holds its shape on the page. */
 .plinth-edge {
   fill: none;
-  stroke: var(--white);
-  stroke-opacity: 0.05;
+  stroke: var(--edge);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
 .platter {
-  fill: var(--grey-2);
+  fill: var(--part);
 }
 
 .strobe {
-  fill: var(--grey-3);
+  fill: var(--part-strong);
 }
 
 .record {
@@ -193,7 +219,7 @@ main {
 }
 
 .spindle {
-  fill: var(--grey-3);
+  fill: #2a2a2a;
 }
 
 .light,
@@ -209,17 +235,17 @@ main {
 /* Tonearm */
 
 .arm-base {
-  fill: var(--grey-2);
+  fill: var(--part);
 }
 
 .arm-bearing {
   fill: none;
-  stroke: var(--grey-3);
+  stroke: var(--part-strong);
   stroke-width: 2;
 }
 
 .arm-rest {
-  fill: var(--grey-3);
+  fill: var(--part-strong);
 }
 
 .arm-turn {
@@ -267,7 +293,7 @@ main {
 }
 
 .arm-shadow {
-  opacity: 0.6;
+  opacity: var(--shadow);
   translate: calc(3px + var(--lift) * 8px) calc(4px + var(--lift) * 12px);
 }
 
@@ -291,53 +317,53 @@ main {
 
 .arm-tube {
   fill: none;
-  stroke: var(--grey-5);
+  stroke: var(--metal);
   stroke-width: 6;
   stroke-linecap: round;
 }
 
 .counterweight {
-  fill: var(--grey-4);
+  fill: var(--metal-dark);
 }
 
 .counterweight-ring {
-  stroke: var(--grey-3);
+  stroke: #2a2a2a;
   stroke-width: 1.5;
 }
 
 .headshell {
-  fill: var(--grey-5);
+  fill: var(--metal);
 }
 
 .cartridge {
-  fill: var(--grey-4);
+  fill: var(--metal-dark);
 }
 
 .finger-lift {
   fill: none;
-  stroke: var(--grey-5);
+  stroke: var(--metal);
   stroke-width: 3;
   stroke-linecap: round;
 }
 
 .arm-cap {
-  fill: var(--grey-4);
+  fill: var(--metal-dark);
 }
 
 .arm-cap-dot {
-  fill: var(--grey-5);
+  fill: var(--metal);
 }
 
 /* Start/stop */
 
 .led {
-  fill: var(--grey-3);
+  fill: var(--part-strong);
   transition: fill 300ms ease;
 }
 
 .deck[data-playing] .led {
-  fill: var(--white);
-  filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.6));
+  fill: var(--ink);
+  filter: drop-shadow(0 0 3px var(--glow));
 }
 
 .key {
@@ -351,19 +377,19 @@ main {
 }
 
 .key-face {
-  fill: var(--grey-2);
+  fill: var(--part);
 }
 
 .key-glyph {
   fill: none;
-  stroke: var(--white);
+  stroke: var(--ink);
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .key-glyph--fill {
-  fill: var(--white);
+  fill: var(--ink);
   stroke-width: 1.5;
 }
 
@@ -386,9 +412,43 @@ main {
   border-radius: 50%;
 }
 
-.key-button:focus-visible {
-  outline: 2px solid var(--white);
+.key-button:focus-visible,
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
+}
+
+/* In the page's corner, clear of the deck. */
+.theme-toggle {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theme-toggle svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transition: rotate 300ms var(--ease-out);
+}
+
+.theme-toggle path {
+  fill: currentColor;
+  stroke: none;
+}
+
+:root[data-theme="light"] .theme-toggle svg {
+  rotate: 180deg;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -397,14 +457,19 @@ main {
   }
 
   .deck:has(.key-button:hover) .key-face {
-    fill: var(--grey-3);
+    fill: var(--part-hover);
+  }
+
+  .theme-toggle:hover {
+    color: var(--ink);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .deck,
   .arm-turn,
-  .led {
+  .led,
+  .theme-toggle svg {
     transition: none;
   }
 }

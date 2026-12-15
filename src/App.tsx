@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent } from "react";
+import { ThemeToggle } from "./ThemeToggle";
 import { Turntable } from "./Turntable";
 import { STATIONS } from "./stations";
 import { useRadio } from "./useRadio";
@@ -38,6 +39,7 @@ export default function App() {
         onPlay={play}
         onPause={pause}
       />
+      <ThemeToggle />
       <p className="status" aria-live="polite">
         {status === "reconnecting" && "Finding another stream…"}
         {status === "unavailable" &&
