@@ -117,9 +117,7 @@ main {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    opacity 400ms ease,
-    --lift 220ms ease-out;
+  transition: --lift 220ms ease-out;
 }
 
 .deck[data-orientation="portrait"] {
@@ -129,11 +127,6 @@ main {
 /* How far the tonearm is raised off the record, 0 to 1. */
 .deck[data-lifted] {
   --lift: 1;
-}
-
-.deck[data-disabled] {
-  opacity: 0.35;
-  pointer-events: none;
 }
 
 .deck svg {

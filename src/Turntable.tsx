@@ -97,12 +97,11 @@ type Grab = {
 
 type Props = {
   playing: boolean;
-  disabled: boolean;
   onPlay: () => void;
   onPause: () => void;
 };
 
-export function Turntable({ playing, disabled, onPlay, onPause }: Props) {
+export function Turntable({ playing, onPlay, onPause }: Props) {
   const orientation = useOrientation();
   const layout = LAYOUTS[orientation];
   const scene = useRef<SVGGElement>(null);
@@ -140,7 +139,6 @@ export function Turntable({ playing, disabled, onPlay, onPause }: Props) {
   }, []);
 
   function toggle() {
-    if (disabled) return;
     if (playing) onPause();
     else onPlay();
   }
@@ -160,7 +158,7 @@ export function Turntable({ playing, disabled, onPlay, onPause }: Props) {
   }
 
   function onArmDown(event: PointerEvent<SVGGElement>) {
-    if (disabled || event.button !== 0) return;
+    if (event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     grab.current = {
       pointerAngle: pointerAngle(event),
@@ -223,7 +221,6 @@ export function Turntable({ playing, disabled, onPlay, onPause }: Props) {
     <div
       className="deck"
       data-playing={playing || undefined}
-      data-disabled={disabled || undefined}
       data-dragging={dragAngle !== null || undefined}
       data-lifted={lifted || undefined}
       data-orientation={orientation}
@@ -379,7 +376,6 @@ export function Turntable({ playing, disabled, onPlay, onPause }: Props) {
         className="key-button"
         style={keyStyle}
         onClick={toggle}
-        disabled={disabled}
         aria-label={playing ? "Pause" : "Play"}
       />
     </div>
