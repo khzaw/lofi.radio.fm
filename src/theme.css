@@ -1,5 +1,5 @@
 /*
- * Both themes, all greys, and the fade between them.
+ * Both themes, and the fade between them. All greys but the power light.
  *
  * Every colour is a registered property, so the browser can blend it. The fade
  * happens once, here on :root, and everything drawn with these follows in step.
@@ -8,65 +8,88 @@
  */
 
 :root {
-  --page: #e4e4e4; /* the page, and the browser's bars */
-  --ink: #1b1b1b; /* glyphs, focus rings, the lit power light */
+  --page: #dcdcdc; /* the page, and the browser's bars */
+  --page-glow: #f4f4f4; /* soft light behind the deck */
+  --ink: #1b1b1b; /* glyphs, focus rings */
   --ink-soft: #595959;
-  --plinth: #f6f6f6;
-  --edge: rgb(0 0 0 / 0.08);
-  --part: #dcdcdc; /* platter, arm base, key */
-  --part-hover: #cecece;
-  --part-strong: #b4b4b4; /* details on those */
-  --metal: #8a8a8a; /* the tonearm */
-  --metal-dark: #5a5a5a;
-  --glow: rgb(255 255 255 / 0);
   --pill: rgb(255 255 255 / 0.85);
-  --shadow: 0.11;
+
+  --plinth-hi: #fcfcfc; /* surfaces run from lit to unlit */
+  --plinth-lo: #e9e9e9;
+  --rim: #fff; /* light caught by the plinth's top edge */
+  --edge: rgb(0 0 0 / 0.05); /* its outline */
+  --cast: rgb(0 0 0 / 0.2); /* shadows */
+  --seam: rgb(0 0 0 / 0.16); /* the gap around parts set into the plinth */
+  --part-hi: #fafafa; /* platter, arm base, key */
+  --part-lo: #cbcbcb;
+  --part-hover: rgb(0 0 0 / 0.05);
+  --part-mark: #8f8f8f; /* strobe dots, the lamp when off */
+  --metal-hi: #fff; /* the tonearm */
+  --metal: #b4b4b4;
+  --metal-lo: #6f6f6f;
+  --arm-shadow: 0.3;
 
   /* The record is always the opposite of the deck. */
-  --vinyl: #000;
-  --groove: rgb(237 237 237 / 0.045);
-  --sheen: #ededed;
-  --label: #ededed;
-  --label-ink: #000;
+  --vinyl: #0e0e0e;
+  --vinyl-edge: rgb(255 255 255 / 0.2);
+  --groove: rgb(255 255 255 / 0.08);
+  --sheen: rgb(255 255 255 / 0.24); /* where the grooves catch the light */
+  --shade: rgb(0 0 0 / 0.5); /* and where they turn away from it */
+  --label: #f1f1f1;
+  --label-ink: #141414;
 
+  --lamp: #ff8a2b;
   --fade: 800ms;
   color-scheme: light;
+
+  transition-duration: var(--fade);
+  transition-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  transition-property:
+    --page, --page-glow, --ink, --ink-soft, --pill, --plinth-hi, --plinth-lo,
+    --rim, --edge, --cast, --seam, --part-hi, --part-lo, --part-hover,
+    --part-mark, --metal-hi, --metal, --metal-lo, --vinyl, --vinyl-edge,
+    --groove, --sheen, --shade, --label, --label-ink, --arm-shadow;
 }
 
 :root[data-theme="dark"] {
-  --page: #000;
+  --page: #070707;
+  --page-glow: #232323;
   --ink: #ededed;
-  --ink-soft: #868686;
-  --plinth: #121212;
-  --edge: rgb(237 237 237 / 0.05);
-  --part: #1b1b1b;
-  --part-hover: #2a2a2a;
-  --part-strong: #2a2a2a;
-  --metal: #9a9a9a;
-  --metal-dark: #6a6a6a;
-  --glow: rgb(255 255 255 / 0.6);
+  --ink-soft: #8c8c8c;
   --pill: rgb(0 0 0 / 0.75);
-  --shadow: 0.6;
 
-  --vinyl: #ededed;
-  --groove: rgb(0 0 0 / 0.07);
-  --sheen: #000;
-  --label: #121212;
-  --label-ink: #ededed;
+  --plinth-hi: #1c1c1c;
+  --plinth-lo: #0c0c0c;
+  --rim: rgb(255 255 255 / 0.16);
+  --edge: rgb(255 255 255 / 0.05);
+  --cast: rgb(0 0 0 / 0.8);
+  --seam: #000;
+  --part-hi: #3c3c3c;
+  --part-lo: #171717;
+  --part-hover: rgb(255 255 255 / 0.08);
+  --part-mark: #6a6a6a;
+  --metal-hi: #f4f4f4;
+  --metal: #a6a6a6;
+  --metal-lo: #545454;
+  --arm-shadow: 0.6;
+
+  --vinyl: #ebebeb;
+  --vinyl-edge: rgb(255 255 255 / 0.9);
+  --groove: rgb(0 0 0 / 0.1);
+  --sheen: #fff;
+  --shade: rgb(0 0 0 / 0.13);
+  --label: #141414;
+  --label-ink: #f1f1f1;
 
   color-scheme: dark;
 }
 
-:root {
-  transition-duration: var(--fade);
-  transition-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
-  transition-property:
-    --page, --ink, --ink-soft, --plinth, --edge, --part, --part-hover,
-    --part-strong, --metal, --metal-dark, --glow, --pill, --shadow, --vinyl,
-    --groove, --sheen, --label, --label-ink;
-}
-
 @property --page {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --page-glow {
   syntax: "<color>";
   inherits: true;
   initial-value: #808080;
@@ -81,7 +104,22 @@
   inherits: true;
   initial-value: #808080;
 }
-@property --plinth {
+@property --pill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --plinth-hi {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --plinth-lo {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --rim {
   syntax: "<color>";
   inherits: true;
   initial-value: #808080;
@@ -91,7 +129,22 @@
   inherits: true;
   initial-value: #808080;
 }
-@property --part {
+@property --cast {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --seam {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --part-hi {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --part-lo {
   syntax: "<color>";
   inherits: true;
   initial-value: #808080;
@@ -101,7 +154,12 @@
   inherits: true;
   initial-value: #808080;
 }
-@property --part-strong {
+@property --part-mark {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --metal-hi {
   syntax: "<color>";
   inherits: true;
   initial-value: #808080;
@@ -111,22 +169,17 @@
   inherits: true;
   initial-value: #808080;
 }
-@property --metal-dark {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #808080;
-}
-@property --glow {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #808080;
-}
-@property --pill {
+@property --metal-lo {
   syntax: "<color>";
   inherits: true;
   initial-value: #808080;
 }
 @property --vinyl {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
+@property --vinyl-edge {
   syntax: "<color>";
   inherits: true;
   initial-value: #808080;
@@ -141,6 +194,11 @@
   inherits: true;
   initial-value: #808080;
 }
+@property --shade {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #808080;
+}
 @property --label {
   syntax: "<color>";
   inherits: true;
@@ -151,7 +209,7 @@
   inherits: true;
   initial-value: #808080;
 }
-@property --shadow {
+@property --arm-shadow {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;

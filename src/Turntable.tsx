@@ -1,50 +1,38 @@
-import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useFollowPointer, usePlatter } from "./motion";
 
-// Geometry, in viewBox units.
-const WIDTH = 600;
-const HEIGHT = 560;
-const RECORD = { cx: 260, cy: 270, r: 232 };
-const CENTER = { x: RECORD.cx, y: RECORD.cy };
+// Geometry, in the drawing's own units: the deck is WIDTH across, however big it is shown.
+// index.css places the disc and lights the parts in the same units, as var(--u).
+const WIDTH = 620;
+const HEIGHT = 540;
+const PLATTER_R = 240; // the disc's drawings are centred on the spindle
+const SPINDLE = { x: 268, y: 270 };
 const LABEL_R = 78;
-const PIVOT = { x: 520, y: 110 };
+const PIVOT = { x: 542, y: 112 };
+const KEY = { x: 548, y: 478, r: 22 }; // the start/stop key
+const LAMP = { x: 508, y: 478 }; // its power light
+const LIGHT = -52; // where the light falls before the pointer moves: upper right
 
-// Fine grooves, in bands with smooth gaps between the tracks.
+// Fine grooves, in bands with smooth gaps between the tracks. No two are quite alike.
 const TRACKS = [
-  [94, 122],
-  [127, 154],
-  [159, 188],
-  [193, 214],
-  [219, 228],
+  [95, 121],
+  [126, 154],
+  [159, 187],
+  [192, 211],
+  [216, 225],
 ];
 const GROOVES = TRACKS.flatMap(([from, to]) =>
-  Array.from(
-    { length: Math.floor((to - from) / 2.4) + 1 },
-    (_, i) => from + i * 2.4,
-  ),
+  Array.from({ length: Math.floor((to - from) / 2) + 1 }, (_, i) => ({
+    r: from + i * 2,
+    opacity: 0.4 + 0.6 * (((i * 37) % 11) / 10),
+  })),
 );
-
-// Stroboscope dots around the platter's rim.
-const STROBE = Array.from({ length: 120 }, (_, i) => (i * 360) / 120);
-
-// Light on the vinyl: stepped bands, brightest in the middle.
-const SHEEN = [
-  [22, 0.022],
-  [12, 0.028],
-  [4.5, 0.035],
-];
-
-const KEY_R = 19; // the start/stop key's radius
-
-const KEY = { x: 526, y: 500 }; // the start/stop key
-const LED = { x: 492, y: 500 }; // its power light
-const LIGHT = -50; // where the light falls before the pointer moves: upper right
 
 // Tonearm angles, in degrees clockwise from its rest.
 const REST = 0;
-const LEAD_IN = 18; // where the arm cues itself
-const ON_RECORD = 9; // past this the stylus is over the vinyl
-const INNERMOST = 32; // just short of the label
+const LEAD_IN = 16; // where the arm cues itself
+const ON_RECORD = 10; // past this the stylus is over the vinyl
+const INNERMOST = 35; // just short of the label
 
 type Grab = {
   pointerAngle: number;
@@ -62,10 +50,10 @@ type Props = {
 
 export function Turntable({ playing, onPlay, onPause }: Props) {
   const drawing = useRef<SVGSVGElement>(null);
-  const spin = useRef<SVGGElement>(null);
-  const light = useRef<SVGGElement>(null);
+  const spin = useRef<SVGSVGElement>(null);
+  const light = useRef<HTMLDivElement>(null);
   usePlatter(spin, playing);
-  useFollowPointer(light, drawing, CENTER, LIGHT);
+  useFollowPointer(light, LIGHT);
 
   // Where the stylus sits while playing: the lead-in, or wherever it was last dropped.
   const [cue, setCue] = useState(LEAD_IN);
@@ -160,15 +148,15 @@ export function Turntable({ playing, onPlay, onPause }: Props) {
     setDragAngle(null);
   }
 
-  const id = useId();
-  const top = `${id}-top`;
-  const bottom = `${id}-bottom`;
-  const { cx, cy, r } = RECORD;
   const armTransform = { transform: `rotate(${angle}deg)` };
+  const viewBox = `0 0 ${WIDTH} ${HEIGHT}`;
+  const discBox = [-PLATTER_R, -PLATTER_R, 2 * PLATTER_R, 2 * PLATTER_R].join(
+    " ",
+  );
   const keyStyle = {
-    left: `${((KEY.x - KEY_R) / WIDTH) * 100}%`,
-    top: `${((KEY.y - KEY_R) / HEIGHT) * 100}%`,
-    width: `${((2 * KEY_R) / WIDTH) * 100}%`,
+    left: `${((KEY.x - KEY.r) / WIDTH) * 100}%`,
+    top: `${((KEY.y - KEY.r) / HEIGHT) * 100}%`,
+    width: `${((2 * KEY.r) / WIDTH) * 100}%`,
   };
 
   return (
@@ -178,84 +166,109 @@ export function Turntable({ playing, onPlay, onPause }: Props) {
       data-dragging={dragAngle !== null || undefined}
       data-lifted={lifted || undefined}
     >
-      <svg ref={drawing} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
-        <rect className="plinth" width={WIDTH} height={HEIGHT} rx="28" />
-        <rect
-          className="plinth-edge"
-          x="0.5"
-          y="0.5"
-          width={WIDTH - 1}
-          height={HEIGHT - 1}
-          rx="27.5"
+      <div className="plinth" />
+
+      {/* Bottom to top. Only the label and the platter's dots turn: the rest of a record
+          looks the same at any angle, so the browser never has to redraw it. */}
+      <div className="disc" onClick={toggle}>
+        <div className="vinyl" />
+        <div
+          ref={light}
+          className="light"
+          style={{ transform: `rotate(${LIGHT}deg)` }}
         />
-        <circle className="platter" cx={cx} cy={cy} r={r + 8} />
+        <svg className="grooves" viewBox={discBox} aria-hidden="true">
+          {GROOVES.map(({ r, opacity }) => (
+            <circle key={r} r={r} strokeOpacity={opacity} />
+          ))}
+        </svg>
+        <svg ref={spin} className="spin" viewBox={discBox} aria-hidden="true">
+          <circle className="strobe" r={PLATTER_R - 4} pathLength={144} />
+          <circle className="label" r={LABEL_R} />
+          <circle className="label-line" r={LABEL_R - 5} />
+          <path className="label-line" d="M-58 0 H-14 M14 0 H58" />
+          <text className="label-title" y="-24">
+            lofi radio
+          </text>
+          <text className="label-small" y="27">
+            side a
+          </text>
+          <text className="label-small" y="41">
+            33⅓ rpm
+          </text>
+        </svg>
+      </div>
 
-        <g className="record" onClick={toggle}>
-          <circle className="vinyl" cx={cx} cy={cy} r={r} />
-          <g className="grooves">
-            {GROOVES.map((g) => (
-              <circle key={g} cx={cx} cy={cy} r={g} />
-            ))}
-          </g>
+      <svg className="fixtures" viewBox={viewBox} aria-hidden="true">
+        <defs>
+          <linearGradient id="part" x2="0.4" y2="1">
+            <stop className="part-hi" />
+            <stop className="part-lo" offset="1" />
+          </linearGradient>
+          <linearGradient id="part-sunk" x2="0.4" y2="1">
+            <stop className="part-lo" />
+            <stop className="part-hi" offset="1" />
+          </linearGradient>
+          <linearGradient id="barrel">
+            <stop className="metal-lo" />
+            <stop className="metal-hi" offset="0.32" />
+            <stop className="metal" offset="0.6" />
+            <stop className="metal-lo" offset="1" />
+          </linearGradient>
+          <radialGradient id="dome" cx="0.36" cy="0.3" r="0.75">
+            <stop className="metal-hi" />
+            <stop className="metal" offset="0.45" />
+            <stop className="metal-lo" offset="1" />
+          </radialGradient>
+          <radialGradient id="lamp-glow">
+            <stop className="lamp-on" stopOpacity="0.55" />
+            <stop className="lamp-on" offset="1" stopOpacity="0" />
+          </radialGradient>
+        </defs>
 
-          {/* Everything printed on the record or platter turns; the grooves look the same either way. */}
-          <g ref={spin} className="spin">
-            {STROBE.map((a) => (
-              <circle
-                key={a}
-                className="strobe"
-                cx={cx + (r + 4.5) * Math.cos((a * Math.PI) / 180)}
-                cy={cy + (r + 4.5) * Math.sin((a * Math.PI) / 180)}
-                r="1.1"
-              />
-            ))}
-            <circle className="label" cx={cx} cy={cy} r={LABEL_R} />
-            <circle className="label-line" cx={cx} cy={cy} r={LABEL_R - 5} />
-            <circle className="label-line" cx={cx} cy={cy} r={28} />
-            <path id={top} d={arc(cx, cy, 58, true)} fill="none" />
-            <path id={bottom} d={arc(cx, cy, 66, false)} fill="none" />
-            <text className="label-title">
-              <textPath href={`#${top}`} startOffset="50%" textAnchor="middle">
-                lofi radio
-              </textPath>
-            </text>
-            <text className="label-small">
-              <textPath
-                href={`#${bottom}`}
-                startOffset="50%"
-                textAnchor="middle"
-              >
-                side a{"\u2003\u2003"}33⅓ rpm
-              </textPath>
-            </text>
+        <circle cx={SPINDLE.x} cy={SPINDLE.y} r="4.5" fill="url(#dome)" />
+
+        <g transform={`translate(${PIVOT.x} ${PIVOT.y})`}>
+          <circle className="seam" r="39" />
+          <circle r="38" fill="url(#part)" />
+          <circle r="28" fill="url(#part-sunk)" />
+          <circle r="26" fill="url(#part)" />
+        </g>
+        <g transform={`translate(${PIVOT.x} 306)`}>
+          <circle className="seam" r="9.5" />
+          <circle r="8.5" fill="url(#part)" />
+        </g>
+
+        <g transform={`translate(${LAMP.x} ${LAMP.y})`}>
+          <circle className="lamp" r="3" />
+          <g className="lamp-lit">
+            <circle r="13" fill="url(#lamp-glow)" />
+            <circle className="lamp-bulb" r="3" />
           </g>
         </g>
 
-        <g ref={light} className="light">
-          {[LIGHT, LIGHT + 180].map((axis) =>
-            SHEEN.map(([half, opacity]) => (
-              <path
-                key={`${axis}-${half}`}
-                d={ring(cx, cy, LABEL_R + 6, r - 3, axis - half, axis + half)}
-                fillOpacity={opacity}
-              />
-            )),
-          )}
-        </g>
-        <circle className="spindle" cx={cx} cy={cy} r="4.5" />
-
-        <circle className="arm-base" cx={PIVOT.x} cy={PIVOT.y} r="36" />
-        <circle className="arm-bearing" cx={PIVOT.x} cy={PIVOT.y} r="25" />
-        <circle className="arm-rest" cx="520" cy="300" r="9" />
-
-        <g className="arm-shadow">
-          <g className="arm-turn" style={armTransform}>
-            <ArmShape />
+        <g transform={`translate(${KEY.x} ${KEY.y})`}>
+          <circle className="seam" r={KEY.r + 1.5} />
+          <g className="key">
+            <circle r={KEY.r} fill="url(#part-sunk)" />
+            <circle r={KEY.r - 1.2} fill="url(#part)" />
+            <circle className="key-hover" r={KEY.r - 1.2} />
+            <path className="glyph glyph-play" d="M-4 -6.5 L7 0 L-4 6.5 Z" />
+            <path className="glyph glyph-pause" d="M-4.5 -6 V6 M4.5 -6 V6" />
           </g>
         </g>
+      </svg>
+
+      <svg className="arm-shadow" viewBox={viewBox} aria-hidden="true">
+        <g className="arm-turn" style={armTransform}>
+          <ArmShape />
+        </g>
+      </svg>
+
+      <svg ref={drawing} className="arm" viewBox={viewBox} aria-hidden="true">
         <g
           ref={arm}
-          className="arm-turn arm"
+          className="arm-turn arm-grip"
           style={armTransform}
           onPointerDown={onArmDown}
           onPointerMove={onArmMove}
@@ -264,31 +277,12 @@ export function Turntable({ playing, onPlay, onPause }: Props) {
         >
           <g className="arm-lift">
             <ArmShape />
-            <path
-              className="arm-hit"
-              d="M520 150 V318 C520 356 512 378 498 398 L478 430"
-            />
+            <path className="arm-hit" d={`M0 40 ${TUBE} L-42 320`} />
           </g>
         </g>
-        <circle className="arm-cap" cx={PIVOT.x} cy={PIVOT.y} r="11" />
-        <circle className="arm-cap-dot" cx={PIVOT.x} cy={PIVOT.y} r="4" />
-
-        <circle className="led" cx={LED.x} cy={LED.y} r="3" />
-        <circle className="led-lit" cx={LED.x} cy={LED.y} r="3" />
-        <g className="key">
-          <circle className="key-face" cx={KEY.x} cy={KEY.y} r={KEY_R} />
-          <circle className="key-hover" cx={KEY.x} cy={KEY.y} r={KEY_R} />
-          {playing ? (
-            <path
-              className="key-glyph"
-              d={`M${KEY.x - 5} ${KEY.y - 6} v12 M${KEY.x + 5} ${KEY.y - 6} v12`}
-            />
-          ) : (
-            <path
-              className="key-glyph key-glyph--fill"
-              d={`M${KEY.x - 4} ${KEY.y - 6.5} L${KEY.x + 7} ${KEY.y} L${KEY.x - 4} ${KEY.y + 6.5} Z`}
-            />
-          )}
+        <g transform={`translate(${PIVOT.x} ${PIVOT.y})`}>
+          <circle r="13" fill="url(#barrel)" />
+          <circle r="11" fill="url(#dome)" />
         </g>
       </svg>
 
@@ -303,62 +297,40 @@ export function Turntable({ playing, onPlay, onPause }: Props) {
   );
 }
 
+// The tonearm hangs from its pivot at 0,0; .arm-turn in index.css puts it on the deck.
+const TUBE = "V206 C0 246 -8 266 -22 286";
+
 function ArmShape() {
   return (
     <>
-      <rect
-        className="counterweight"
-        x="505"
-        y="24"
-        width="30"
-        height="48"
-        rx="7"
+      {/* A round tube: dark sides, a lighter middle and a thin glint. */}
+      <path className="tube tube-side" d={`M0 -50 ${TUBE}`} />
+      <path className="tube tube-middle" d={`M0 -50 ${TUBE}`} />
+      <path
+        className="tube tube-glint"
+        d={`M0 -50 ${TUBE}`}
+        transform="translate(-1 -0.3)"
       />
-      <path className="counterweight-ring" d="M505 38 H535 M505 44 H535" />
-      <path className="arm-tube" d="M520 72 V318 C520 356 512 378 498 398" />
-      <g transform="translate(498 398) rotate(35)">
+      <rect x="-4" y="-92" width="8" height="10" rx="2" fill="url(#barrel)" />
+      <rect x="-15" y="-84" width="30" height="46" rx="5" fill="url(#barrel)" />
+      <path className="knurl" d="M-15 -70 H15 M-15 -66 H15 M-15 -62 H15" />
+      <g transform="translate(-22 286) rotate(35)">
+        <path className="finger-lift" d="M8 12 Q17 11 20 4" />
+        <rect x="-4.5" y="-7" width="9" height="9" rx="2" fill="url(#barrel)" />
         <path
-          className="headshell"
-          d="M-7 -3 H7 L10 34 Q10 37 7 37 H-7 Q-10 37 -10 34 Z"
+          d="M-6 0 H6 Q7.5 0 7.8 1.5 L10 33 Q10.2 36 7 36 H-7 Q-10.2 36 -10 33 L-7.8 1.5 Q-7.5 0 -6 0 Z"
+          fill="url(#barrel)"
         />
         <rect
           className="cartridge"
-          x="-5.5"
-          y="20"
-          width="11"
-          height="13"
-          rx="1.5"
+          x="-6"
+          y="17"
+          width="12"
+          height="15"
+          rx="2"
         />
-        <path className="finger-lift" d="M8 10 Q16 9 19 3" />
+        <path className="screws" d="M-2.8 11 V11 M2.8 11 V11" />
       </g>
     </>
   );
-}
-
-/** A semicircle for text to sit on: over the top (left to right), or under the bottom. */
-function arc(cx: number, cy: number, r: number, over: boolean) {
-  return `M ${cx - r} ${cy} A ${r} ${r} 0 0 ${over ? 1 : 0} ${cx + r} ${cy}`;
-}
-
-/** A ring segment between radii r1 and r2, from angle a1 to a2 in degrees. */
-function ring(
-  cx: number,
-  cy: number,
-  r1: number,
-  r2: number,
-  a1: number,
-  a2: number,
-) {
-  const pt = (r: number, a: number) => {
-    const rad = (a * Math.PI) / 180;
-    return `${(cx + r * Math.cos(rad)).toFixed(2)} ${(cy + r * Math.sin(rad)).toFixed(2)}`;
-  };
-  return [
-    `M ${pt(r1, a1)}`,
-    `L ${pt(r2, a1)}`,
-    `A ${r2} ${r2} 0 0 1 ${pt(r2, a2)}`,
-    `L ${pt(r1, a2)}`,
-    `A ${r1} ${r1} 0 0 0 ${pt(r1, a1)}`,
-    "Z",
-  ].join(" ");
 }

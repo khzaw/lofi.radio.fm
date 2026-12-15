@@ -7,7 +7,12 @@
   /* Breathing room around the deck: tight on phones, generous on big screens. */
   --pad: clamp(12px, 5vmin, 64px);
 
-  background: var(--page);
+  background: radial-gradient(
+      closest-side at 50% 46%,
+      var(--page-glow),
+      transparent
+    )
+    var(--page);
   color: var(--ink);
   font-family: system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -34,6 +39,7 @@ main {
   display: grid;
   place-items: center;
   container-type: size;
+  overflow: clip; /* the turning layers' corners reach past the deck */
   padding: max(var(--pad), env(safe-area-inset-top))
     max(var(--pad), env(safe-area-inset-right))
     max(var(--pad), env(safe-area-inset-bottom))
@@ -72,10 +78,17 @@ main {
   initial-value: 0;
 }
 
+/* The turntable: layers stacked over one another, all measured in the drawing's units. */
+
 .deck {
-  --ratio: calc(600 / 560); /* the drawing's width over its height */
+  --ratio: calc(620 / 540); /* WIDTH over HEIGHT in Turntable.tsx */
+  --u: calc(
+    100cqw / 620
+  ); /* one unit of the drawing, for anything inside the deck */
+  container-type: inline-size;
   position: relative;
   width: min(100cqw, 100cqh * var(--ratio), 60rem);
+  aspect-ratio: var(--ratio);
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -89,56 +102,108 @@ main {
   --lift: 1;
 }
 
-.deck svg {
-  display: block;
+.deck > svg,
+.disc > * {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  pointer-events: none;
 }
 
 .plinth {
-  fill: var(--plinth);
+  position: absolute;
+  inset: 0;
+  border-radius: calc(36 * var(--u));
+  background: linear-gradient(165deg, var(--plinth-hi), var(--plinth-lo));
+  box-shadow:
+    inset 0 1px 0 var(--rim),
+    inset 0 0 0 1px var(--edge),
+    0 calc(2 * var(--u)) calc(5 * var(--u)) calc(-1 * var(--u)) var(--cast),
+    0 calc(26 * var(--u)) calc(48 * var(--u)) calc(-14 * var(--u)) var(--cast);
 }
 
-/* A hairline of light along the plinth's edge, so it holds its shape on the page. */
-.plinth-edge {
-  fill: none;
-  stroke: var(--edge);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
+/* Platter and record */
 
-.platter {
-  fill: var(--part);
-}
-
-.strobe {
-  fill: var(--part-strong);
-}
-
-.record {
+/* The platter's metal rim, sunk into the plinth. */
+.disc {
+  position: absolute;
+  left: calc(28 * var(--u));
+  top: calc(30 * var(--u));
+  width: calc(480 * var(--u));
+  height: calc(480 * var(--u));
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--part-hi), var(--part-lo));
+  box-shadow:
+    0 0 0 calc(1.5 * var(--u)) var(--seam),
+    0 calc(5 * var(--u)) calc(14 * var(--u)) var(--cast);
   cursor: pointer;
 }
 
-.vinyl {
-  fill: var(--vinyl);
+.disc > .vinyl {
+  inset: calc(9 * var(--u));
+  width: auto;
+  height: auto;
+  border-radius: 50%;
+  background: var(--vinyl);
+  box-shadow:
+    inset 0 0 0 calc(0.8 * var(--u)) var(--vinyl-edge),
+    0 calc(1 * var(--u)) calc(3 * var(--u)) var(--cast);
+}
+
+/* Grooves catch the light along one line through the middle, and lose it across. */
+.light {
+  --sheen-mid: color-mix(in srgb, var(--sheen) 42%, transparent);
+  --sheen-low: color-mix(in srgb, var(--sheen) 12%, transparent);
+  border-radius: 50%;
+  /* Both halves spelled out: Firefox draws the repeating kind wrong. */
+  background: conic-gradient(
+    from 90deg,
+    var(--sheen) 0deg,
+    var(--sheen-mid) 9deg,
+    var(--sheen-low) 24deg,
+    transparent 42deg,
+    var(--shade) 90deg,
+    transparent 138deg,
+    var(--sheen-low) 156deg,
+    var(--sheen-mid) 171deg,
+    var(--sheen) 180deg,
+    var(--sheen-mid) 189deg,
+    var(--sheen-low) 204deg,
+    transparent 222deg,
+    var(--shade) 270deg,
+    transparent 318deg,
+    var(--sheen-low) 336deg,
+    var(--sheen-mid) 351deg,
+    var(--sheen) 360deg
+  );
+  /* Only on the vinyl, between the label and the rim. */
+  mask: radial-gradient(
+    closest-side,
+    transparent 34%,
+    #000 38%,
+    #000 95%,
+    transparent 95.8%
+  );
 }
 
 .grooves {
   fill: none;
   stroke: var(--groove);
-  stroke-width: 0.75;
-  vector-effect: non-scaling-stroke;
+  stroke-width: 0.9;
 }
 
-.spin,
-.light {
-  transform-box: view-box;
-  transform-origin: 260px 270px;
+.spin {
+  will-change: transform;
 }
 
-.light {
-  fill: var(--sheen);
-  rotate: 0deg;
+/* Stroboscope dots around the platter's rim: dashes of no length, with round ends. */
+.strobe {
+  fill: none;
+  stroke: var(--part-mark);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0 1;
 }
 
 .label {
@@ -148,79 +213,78 @@ main {
 .label-line {
   fill: none;
   stroke: var(--label-ink);
-  stroke-opacity: 0.7;
-  stroke-width: 0.8;
+  stroke-opacity: 0.35;
+  stroke-width: 0.7;
 }
 
 .label-title,
 .label-small {
   fill: var(--label-ink);
+  text-anchor: middle;
 }
 
 .label-title {
-  font-size: 12.5px;
+  font-size: 19px;
   font-weight: 650;
-  letter-spacing: 0.32em;
+  letter-spacing: -0.02em;
 }
 
 .label-small {
-  font-size: 7px;
+  font-size: 8px;
   font-weight: 500;
-  letter-spacing: 0.24em;
-  fill-opacity: 0.75;
+  letter-spacing: 0.12em;
+  fill-opacity: 0.7;
 }
 
-.spindle {
-  fill: #2a2a2a;
+/* Lit and unlit sides of the parts, for the gradients in Turntable.tsx. */
+
+.part-hi {
+  stop-color: var(--part-hi);
+}
+.part-lo {
+  stop-color: var(--part-lo);
+}
+.metal-hi {
+  stop-color: var(--metal-hi);
+}
+.metal {
+  stop-color: var(--metal);
+}
+.metal-lo {
+  stop-color: var(--metal-lo);
+}
+.lamp-on {
+  stop-color: var(--lamp);
 }
 
-.light,
-.spindle,
-.arm-shadow,
-.arm-cap,
-.arm-cap-dot,
-.led,
-.led-lit,
-.key {
-  pointer-events: none;
+.seam {
+  fill: var(--seam);
 }
 
 /* Tonearm */
 
-.arm-base {
-  fill: var(--part);
-}
-
-.arm-bearing {
-  fill: none;
-  stroke: var(--part-strong);
-  stroke-width: 2;
-}
-
-.arm-rest {
-  fill: var(--part-strong);
-}
-
 .arm-turn {
   transform-box: view-box;
-  transform-origin: 520px 110px;
-  transition: transform 800ms var(--ease-in-out);
+  transform-origin: 0 0;
+  translate: 542px 112px; /* PIVOT in Turntable.tsx */
+  transition: transform 900ms var(--ease-in-out);
 }
 
 .deck[data-playing] .arm-turn {
-  transition-duration: 1000ms;
+  transition-duration: 1200ms;
 }
 
 .deck[data-dragging] .arm-turn {
   transition: none;
 }
 
-.arm {
+.arm-grip {
   cursor: grab;
+  pointer-events: auto;
   touch-action: none;
 }
 
-.deck[data-dragging] .arm {
+.deck[data-dragging] .arm-grip {
   cursor: grabbing;
 }
 
@@ -238,120 +302,115 @@ main {
   }
 }
 
-/* Raised, the arm comes toward you and its shadow falls further away. */
+/* Raised, the arm comes toward you; its shadow falls further away and softens. */
 .arm-lift {
-  transform-box: view-box;
-  transform-origin: 520px 110px;
   scale: calc(1 + var(--lift) * 0.015);
 }
 
 .arm-shadow {
-  opacity: var(--shadow);
-  translate: calc(3px + var(--lift) * 8px) calc(4px + var(--lift) * 12px);
+  opacity: var(--arm-shadow);
+  filter: brightness(0) blur(calc((1.6 + var(--lift) * 3) * var(--u)));
+  translate: calc((3 + var(--lift) * 6) * var(--u))
+    calc((5 + var(--lift) * 11) * var(--u));
 }
 
-/* The shadow reuses the arm's shapes, so these must outrank their colours. */
-.arm-shadow .arm-tube,
-.arm-shadow .finger-lift,
-.arm-shadow .counterweight-ring {
-  stroke: #000;
-}
-
-.arm-shadow .counterweight,
-.arm-shadow .headshell,
-.arm-shadow .cartridge {
-  fill: #000;
-}
-
-.arm-tube {
+.tube {
   fill: none;
-  stroke: var(--metal);
-  stroke-width: 6;
   stroke-linecap: round;
 }
 
-.counterweight {
-  fill: var(--metal-dark);
+.tube-side {
+  stroke: var(--metal-lo);
+  stroke-width: 7;
 }
 
-.counterweight-ring {
-  stroke: #2a2a2a;
+.tube-middle {
+  stroke: var(--metal);
+  stroke-width: 4.6;
+}
+
+.tube-glint {
+  stroke: var(--metal-hi);
   stroke-width: 1.5;
 }
 
-.headshell {
-  fill: var(--metal);
-}
-
-.cartridge {
-  fill: var(--metal-dark);
+.knurl {
+  stroke: #000;
+  stroke-opacity: 0.35;
+  stroke-width: 1.2;
 }
 
 .finger-lift {
   fill: none;
   stroke: var(--metal);
-  stroke-width: 3;
+  stroke-width: 2.6;
   stroke-linecap: round;
 }
 
-.arm-cap {
-  fill: var(--metal-dark);
+.cartridge {
+  fill: #1a1a1a;
 }
 
-.arm-cap-dot {
-  fill: var(--metal);
+.screws {
+  stroke: #1a1a1a;
+  stroke-opacity: 0.6;
+  stroke-width: 2.4;
+  stroke-linecap: round;
 }
 
 /* Start/stop */
 
-.led {
-  fill: var(--part-strong);
+.lamp {
+  fill: var(--part-mark);
 }
 
-.led-lit {
-  fill: var(--ink);
-  filter: drop-shadow(0 0 3px var(--glow));
+.lamp-bulb {
+  fill: var(--lamp);
+}
+
+.lamp-lit {
   opacity: 0;
-  transition: opacity 300ms ease;
+  transition: opacity 400ms ease;
 }
 
-.deck[data-playing] .led-lit {
+.deck[data-playing] .lamp-lit {
   opacity: 1;
 }
 
 .key {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 140ms var(--ease-out);
+  transition: scale 140ms var(--ease-out);
 }
 
 .deck:has(.key-button:active) .key {
-  transform: scale(0.92);
+  scale: 0.94;
 }
 
-.key-face {
-  fill: var(--part);
-}
-
-/* Fades in over the face: a transition on the face's own colour would trail
-   behind the theme's fade. */
 .key-hover {
   fill: var(--part-hover);
   opacity: 0;
   transition: opacity 160ms ease;
 }
 
-.key-glyph {
-  fill: none;
+/* Play and pause trade places. */
+.glyph {
+  fill: var(--ink);
   stroke: var(--ink);
-  stroke-width: 2.5;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition:
+    opacity 220ms ease,
+    scale 220ms var(--ease-out);
 }
 
-.key-glyph--fill {
-  fill: var(--ink);
-  stroke-width: 1.5;
+.glyph-pause {
+  stroke-width: 2.6;
+}
+
+.deck:not([data-playing]) .glyph-pause,
+.deck[data-playing] .glyph-play {
+  opacity: 0;
+  scale: 0.6;
 }
 
 /* A real button over the drawn start/stop key, with a touch-sized hit area.
@@ -425,7 +484,8 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .deck,
   .arm-turn,
-  .led-lit,
+  .key,
+  .glyph,
   .theme-toggle svg {
     transition: none;
   }
